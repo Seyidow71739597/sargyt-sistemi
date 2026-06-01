@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Project {
+  id              String     @id @default(cuid())
+  name            String
+  exchangeRate    Float      @default(19.5) // USD/TMT Kursu
+  exchangeRateEur Float      @default(21.5) // EUR/TMT Kursu
+  categories      Category[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  projectId String
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id         String   @id @default(cuid())
+  name       String
+  brand      String?
+  unit       String?
+  quantity   Float    @default(1)
+  price      Float    @default(0) // Artık sadece price (Para birimine göre değişir)
+  currency   String   @default("USD") // "USD", "EUR" veya "TMT"
+  country    String?
+  imageUrl   String? // Resmin lokal adresi
+  url        String?
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
